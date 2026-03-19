@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Magic</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <div id="page-1" class="page active">
+        <div class="scene">
+            <div class="carousel-wrapper" id="carousel-wrapper">
+                <div class="carousel" id="carousel"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-2" class="page">
+        <div class="birthday-scene">
+            <h1 class="greeting">Chúc Mừng Sinh Nhật!</h1>
+            
+            <div class="cake-container">
+                <div class="candles-zone" id="candles-zone">
+                    <div class="candle" id="candle-1"></div>
+                    <div class="candle" id="candle-2"></div>
+                    <div class="candle" id="candle-3"></div>
+                    <div class="candle" id="candle-4"></div>
+                    <div class="candle" id="candle-5"></div>
+                </div>
+
+                <div class="cake-tier cake-tier-top"></div>
+                <div class="cake-tier cake-tier-middle"></div>
+                <div class="cake-tier cake-tier-bottom"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-3" class="page">
+        <div class="parchment-card">
+            <h2>Chúc mừng sinh nhật mẹ! ❤️</h2>
+            <p>Chúc mẹ luôn dồi dào sức khỏe, bình an, mãi trẻ trung và mỗi ngày đều ngập tràn niềm vui.</p>
+            <p class="signature">Yêu mẹ nhiều!</p>
+        </div>
+    </div>
+
+    <div class="stars"></div>
+    <video id="input_video" class="input_video" autoplay playsinline></video>
+    <div id="magic-cursor"></div>
+
+    <div id="global-instruction" class="global-instruction">
+        ✨ Khởi động Camera... Đưa bàn tay lên để bắt đầu!
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

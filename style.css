@@ -1,0 +1,330 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    /* Background vũ trụ sâu thẳm */
+    background: url('/assets/background.avif') no-repeat center center/cover;
+    color: white;
+    font-family: sans-serif;
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* ĐÃ FIX: Quản lý ẩn hiện các trang */
+.page {
+    position: absolute;
+    width: 100vw; 
+    height: 100vh;
+    display: flex; 
+    justify-content: center; 
+    align-items: center;
+    z-index: 10;
+    opacity: 0; /* Ẩn trang mặc định */
+    pointer-events: none; /* Xuyên qua, không nhận click khi đang ẩn */
+    transition: opacity 1s ease-in-out; /* Hiệu ứng phai màu mượt mà */
+}
+
+/* ĐÃ FIX: Chỉ hiện trang nào có class active */
+.page.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 20; /* Nổi lên trên cùng */
+}
+
+.scene {
+    width: 100vw; height: 100vh;
+    perspective: 1500px; /* Độ sâu của vũ trụ */
+    display: flex; justify-content: center; align-items: center;
+}
+
+/* QUẢN LÝ GÓC NHÌN (TILT & ZOOM) */
+.carousel-wrapper {
+    transform-style: preserve-3d;
+    /* transition mượt mà khi zoom lại gần */
+    transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1); 
+}
+
+/* QUẢN LÝ XOAY NGANG (SPIN) */
+.carousel {
+    width: 140px; height: 220px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1); 
+}
+
+.card {
+    position: absolute; width: 100%; height: 100%;
+    cursor: pointer;
+}
+
+.card-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card.active .card-inner {
+    transform: rotateY(180deg);
+}
+
+.card-front, .card-back {
+    position: absolute; width: 100%; height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+}
+
+/* MẶT LƯNG BÀI TAROT */
+.card-front {
+    /* Dùng link ảnh Tarot online làm mẫu */
+    background: url('assets/card-background.png') center/cover no-repeat;
+    border: 2px solid #d4af37; /* Viền vàng */
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.5), inset 0 0 10px rgba(0,0,0,0.8);
+}
+
+/* MẶT SAU (CHỨA ẢNH SINH NHẬT) */
+.card-back {
+    background-color: #f1c40f; /* Tạm thời màu vàng, sau sẽ chèn ảnh */
+    transform: rotateY(180deg);
+    border: 4px solid #fff;
+    display: flex; justify-content: center; align-items: center;
+    color: #111; font-weight: bold; font-size: 20px;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.6);
+}
+
+/* Màn hình camera thu nhỏ (để test) */
+.input_video {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 240px;
+    height: 180px;
+    border: 2px solid #d4af37;
+    border-radius: 10px;
+    z-index: 1000;
+    transform: scaleX(-1); /* Lật ngược hình ảnh như soi gương để dễ điều khiển */
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+}
+
+/* Điểm sáng ma thuật (Con trỏ ảo) */
+#magic-cursor {
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    background: radial-gradient(circle, #fff, #4facfe, transparent);
+    border-radius: 50%;
+    pointer-events: none; /* Rất quan trọng: Xuyên qua con trỏ để click trúng lá bài ở dưới */
+    z-index: 9999;
+    transform: translate(-50%, -50%); /* Căn giữa */
+    box-shadow: 0 0 20px #4facfe, 0 0 40px #4facfe;
+    display: none; /* Ẩn đi khi không thấy tay */
+    transition: transform 0.1s ease; /* Hiệu ứng chụm ngón tay */
+}
+
+/* Hiệu ứng khi chụm ngón tay (Pinch/Click) */
+#magic-cursor.pinching {
+    transform: translate(-50%, -50%) scale(0.5);
+    background: radial-gradient(circle, #fff, #f1c40f, transparent);
+    box-shadow: 0 0 30px #f1c40f;
+}
+
+/* Scene sinh nhật */
+.birthday-scene {
+    text-align: center;
+    color: white;
+    perspective: 1000px;
+}
+
+.greeting {
+    font-size: 3.5rem;
+    margin-bottom: 30px;
+    background: linear-gradient(to right, #f1c40f, #fff, #f1c40f);
+    -webkit-background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 15px rgba(241, 196, 15, 0.6);
+}
+
+.instruction {
+    font-size: 1.2rem;
+    color: #4facfe;
+    margin-top: 20px;
+    opacity: 0.8;
+}
+
+/* --- BÁNH SINH NHẬT 3 TẦNG --- */
+.cake-container {
+    position: relative;
+    width: 300px;
+    height: 350px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end; /* Ép các tầng bánh xuống dưới */
+    padding-bottom: 20px;
+}
+
+/* Định dạng chung cho mỗi tầng bánh */
+.cake-tier {
+    background: linear-gradient(135deg, #1e3799, #0c2461); /* Màu xanh không gian */
+    border: 2px solid #f1c40f;
+    border-bottom: 8px solid #000; /* Đổ bóng đáy cho có chiều sâu */
+    box-shadow: 0 -5px 15px rgba(241, 196, 15, 0.2) inset, 0 10px 20px rgba(0,0,0,0.6);
+    border-radius: 12px 12px 6px 6px;
+    position: relative;
+}
+
+/* Hiệu ứng kem vàng chảy (Drip) ở mép trên mỗi tầng */
+.cake-tier::after {
+    content: '';
+    position: absolute;
+    top: -2px; left: -2px; right: -2px;
+    height: 25px;
+    background: #f1c40f;
+    border-radius: 12px 12px 20px 20px;
+    box-shadow: 0 4px 5px rgba(0,0,0,0.3);
+}
+
+/* Kích thước xếp chồng 3 tầng */
+.cake-tier-bottom { width: 240px; height: 90px; z-index: 1; }
+.cake-tier-middle { width: 180px; height: 80px; z-index: 2; margin-bottom: -15px; }
+.cake-tier-top    { width: 120px; height: 70px; z-index: 3; margin-bottom: -15px; }
+
+/* --- KHU VỰC 5 NGỌN NẾN --- */
+.candles-zone {
+    position: relative;
+    width: 120px; /* Căn chuẩn bằng bề ngang của tầng bánh trên cùng */
+    height: 60px;
+    z-index: 10;
+    margin-bottom: -5px; /* Kéo nến cắm ngập một chút vào mặt bánh */
+}
+
+/* Thân nến */
+.candle {
+    position: absolute;
+    width: 14px; 
+    height: 55px;
+    /* Tạo sọc vằn chéo đỏ/trắng cho nến sinh nhật */
+    background: repeating-linear-gradient(
+        45deg,
+        #fff,
+        #fff 5px,
+        #e74c3c 5px,
+        #e74c3c 10px
+    );
+    border-radius: 5px 5px 2px 2px;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+    border: 1px solid #c0392b;
+    cursor: none;
+}
+
+/* Sắp xếp vị trí 5 ngọn nến thành hình vòng cung */
+#candle-1 { bottom: 0px;  left: 5px;   transform: rotate(-6deg); }
+#candle-2 { bottom: 8px;  left: 30px;  transform: rotate(-3deg); }
+#candle-3 { bottom: 12px; left: 53px;  /* Nến giữa đứng thẳng */ }
+#candle-4 { bottom: 8px;  left: 78px;  transform: rotate(3deg); }
+#candle-5 { bottom: 0px;  left: 101px; transform: rotate(6deg); }
+
+/* --- HIỆU ỨNG NGỌN LỬA --- */
+.candle::after {
+    content: '';
+    position: absolute;
+    top: -22px; 
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 24px;
+    background: radial-gradient(ellipse at bottom, #fff 0%, #f1c40f 20%, #e67e22 60%, transparent 100%);
+    border-radius: 50% 50% 20% 20%;
+    opacity: 0; 
+    transition: opacity 0.3s ease;
+    box-shadow: 0 0 15px #f1c40f, 0 -10px 20px #e67e22;
+}
+
+/* Lửa cháy khi có class 'lit' */
+.candle.lit::after {
+    opacity: 1;
+    animation: flicker 0.4s infinite alternate;
+}
+
+@keyframes flicker {
+    0% { transform: translateX(-50%) scale(0.9); opacity: 0.9; }
+    100% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+}
+
+/* --- BẢNG CHỈ DẪN MA THUẬT --- */
+.global-instruction {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.75);
+    border: 2px solid #d4af37;
+    padding: 15px 30px;
+    border-radius: 30px;
+    color: #f1c40f;
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-align: center;
+    z-index: 9999;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+    transition: all 0.3s ease;
+    pointer-events: none; /* Tránh việc người dùng lỡ tay click trúng bảng chữ */
+    backdrop-filter: blur(5px);
+}
+
+/* Hiệu ứng nhấp nháy chữ cho phần chú ý */
+.global-instruction.highlight {
+    color: #fff;
+    background: rgba(212, 175, 55, 0.9);
+    box-shadow: 0 0 30px #f1c40f;
+    border-color: #fff;
+    transform: translateX(-50%) scale(1.05);
+}
+
+/* --- TRANG 3: THIỆP GIẤY CỔ ĐIỂN --- */
+.parchment-card {
+    width: 85%;
+    max-width: 600px;
+    /* Tạo hiệu ứng màu giấy cổ điển */
+    background: linear-gradient(135deg, #fdf5e6 0%, #faebd7 100%);
+    padding: 50px 40px;
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 30px rgba(139, 69, 19, 0.15);
+    color: #5c3a21;
+    font-family: 'Times New Roman', Times, serif; /* Font chữ có chân tạo sự trang trọng */
+    text-align: center;
+    border: 2px solid #d4af37;
+    
+    /* Hiệu ứng scale khi xuất hiện */
+    transform: scale(0.8);
+    opacity: 0;
+    transition: all 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Khi trang 3 được active, tấm thiệp sẽ phóng to lên kích thước thật */
+#page-3.active .parchment-card {
+    transform: scale(1);
+    opacity: 1;
+}
+
+.parchment-card h2 {
+    font-size: 2.5rem;
+    margin-bottom: 25px;
+    color: #8b4513;
+    border-bottom: 2px dashed #8b4513;
+    padding-bottom: 15px;
+}
+
+.parchment-card p {
+    font-size: 1.4rem;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.parchment-card .signature {
+    font-size: 1.6rem;
+    font-weight: bold;
+    font-style: italic;
+    margin-top: 30px;
+    color: #c0392b;
+}
